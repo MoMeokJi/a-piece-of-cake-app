@@ -1,4 +1,5 @@
 import 'package:cake/config/api_config.dart';
+import 'package:cake/data/data_source/api/api_log_interceptor.dart';
 import 'package:cake/data/data_source/api/auth_interceptor.dart';
 import 'package:cake/data/data_source/api/error_reporting_interceptor.dart';
 import 'package:cake/domain/repository/token_repository.dart';
@@ -26,8 +27,9 @@ Dio buildDio(
   HttpClientAdapter? adapter,
   void Function()? onSessionExpired,
 }) {
+  // 로그는 맨 앞에 붙인다: 401 → 재발급 → 재시도가 각각 한 줄씩 보인다.
   Dio create() {
-    final dio = Dio(_baseOptions());
+    final dio = Dio(_baseOptions())..interceptors.add(ApiLogInterceptor());
     if (adapter != null) dio.httpClientAdapter = adapter;
     return dio;
   }
