@@ -48,27 +48,28 @@ dev_dependencies:
  build_runner: ^2.4.13
  freezed: ^3.1.0
  json_serializable: ^6.8.0
- flutter_launcher_icons: ^0.14.3
+ flutter_launcher_icons: ^0.14.4
 
 # 네이티브 스플래시 (Flutter가 뜨기 전 화면). 피그마 A-7과 같게: 온보딩 그라데이션 + 흰 세로 로고 150.
 # 원본 PNG는 assets/splash/ (번들에는 안 들어감). `dart run flutter_native_splash:create`
 flutter_native_splash:
   background_image: "assets/splash/background.png"
   image: "assets/splash/logo.png"
-  # Android 12+는 시스템이 단색 배경 + 원형 마스크 아이콘만 허용한다. 앱 아이콘과 같은 파란 배경 + 케이크.
+  # Android 12+는 시스템이 단색 배경 + 원형 마스크 아이콘만 허용한다 (그라데이션 불가). image를 비우면
+  # 런처 아이콘(그라데이션 원 + 케이크)을 그대로 쓴다. 배경은 흰색.
   android_12:
-    color: "#8196C3"
-    image: "assets/splash/android12_icon.png"
+    color: "#FFFFFF"
 
-# 앱 아이콘. `dart run flutter_launcher_icons`
+# 앱 아이콘. `dart run flutter_launcher_icons`. 원본 PNG는 assets/icon/ (번들에는 안 들어감).
 flutter_launcher_icons:
-  android: true
+  android: "ic_launcher"
   ios: true
   image_path: "assets/icon/app_icon_1024.png"
   remove_alpha_ios: true
-  adaptive_icon_background: "#8196C3"
+  min_sdk_android: 21
+  adaptive_icon_background: "assets/icon/adaptive_background_1024.png"
   adaptive_icon_foreground: "assets/icon/adaptive_foreground_1024.png"
-
+  adaptive_icon_monochrome: "assets/icon/adaptive_monochrome_1024.png"
 
 flutter:
  uses-material-design: true
