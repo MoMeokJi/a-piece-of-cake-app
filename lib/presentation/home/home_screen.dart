@@ -43,10 +43,12 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
                 Positioned.fill(
-                  top: topInset +
-                      (isCalendar
-                          ? HomeHeader.expandedHeight
-                          : HomeHeader.collapsedHeight) -
+                  top:
+                      topInset +
+                      HomeHeader.contentHeight(
+                        expanded: isCalendar,
+                        greeting: viewModel.greeting,
+                      ) -
                       20,
                   child: Container(
                     decoration: const BoxDecoration(
@@ -103,7 +105,12 @@ class _CalendarTab extends StatelessWidget {
       onRefresh: viewModel.refresh,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, 24),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.page,
+          0,
+          AppSpacing.page,
+          24,
+        ),
         children: [
           MonthCalendar(
             focusedMonth: viewModel.focusedMonth,
@@ -253,7 +260,12 @@ class _ListTab extends StatelessWidget {
         child: ListView.separated(
           controller: viewModel.listScrollController,
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(AppSpacing.page, 0, AppSpacing.page, 24),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.page,
+            0,
+            AppSpacing.page,
+            24,
+          ),
           itemCount: items.length + 1 + (viewModel.loadingMore ? 1 : 0),
           separatorBuilder: (_, _) => const SizedBox(height: 12),
           itemBuilder: (context, index) {

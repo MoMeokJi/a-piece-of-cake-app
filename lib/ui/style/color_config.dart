@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 /// 피그마 Foundations의 의미 색 변수. 화면에서는 이 이름만 쓴다.
@@ -58,12 +60,26 @@ class AppGradients {
   static const Color _headerStart = Color(0xFFADBBD8);
   static const Color _headerEnd = Color(0xFFF4CFD5);
 
-  /// 홈 헤더
-  static const LinearGradient header = LinearGradient(
-    begin: Alignment.topLeft,
-    end: Alignment.bottomRight,
-    colors: [_headerStart, _headerEnd],
-  );
+  /// 홈 헤더. 피그마 Expanded가 주는 CSS 각도 156.2°(상태바 포함 박스 기준).
+  /// 모서리끼리 잇는 topLeft→bottomRight는 넓은 박스에서 거의 가로로 흘러 시안과 달라진다.
+  /// 캘린더·리스트가 같은 배경을 쓴다.
+  static LinearGradient header({required Size size}) =>
+      cssAngle(156.2, const [_headerStart, _headerEnd], size);
+
+  /// CSS `linear-gradient(<deg>, ...)`와 같은 그라데이션. 각도는 0°=위쪽, 시계 방향.
+  /// 그라데이션 선의 길이도 CSS처럼 |w·sinθ| + |h·cosθ|로 잡는다.
+  static LinearGradient cssAngle(double deg, List<Color> colors, Size size) {
+    final rad = deg * math.pi / 180;
+    final sinA = math.sin(rad);
+    final cosA = math.cos(rad);
+    final length = (size.width * sinA).abs() + (size.height * cosA).abs();
+    // 끝점 = 중심 + (length/2)·(sinθ, -cosθ). Alignment는 반폭·반높이로 나눈 값.
+    final end = Alignment(
+      length * sinA / size.width,
+      -length * cosA / size.height,
+    );
+    return LinearGradient(begin: -end, end: end, colors: colors);
+  }
 
   /// 로그인·스플래시·약관 배경
   static const LinearGradient onboarding = LinearGradient(
@@ -77,6 +93,13 @@ class AppGradients {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [ColorConfig.brandBlue, ColorConfig.brandPink],
+  );
+
+  /// 브랜드 마크·봇 아바타 배경. 앱 아이콘과 같은 대각선 (왼쪽 위 → 오른쪽 아래)
+  static const LinearGradient mark = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF7B90C0), Color(0xFFDB9CB0)],
   );
 
   /// 시식평·프로필·빈 상태 카드
@@ -106,50 +129,26 @@ class AppShadows {
   AppShadows._();
 
   static const List<BoxShadow> card = [
-    BoxShadow(
-      color: Color(0x0F1F2230),
-      offset: Offset(0, 2),
-      blurRadius: 12,
-    ),
+    BoxShadow(color: Color(0x0F1F2230), offset: Offset(0, 2), blurRadius: 12),
   ];
 
   static const List<BoxShadow> segment = [
-    BoxShadow(
-      color: Color(0x1F1F2230),
-      offset: Offset(0, 1),
-      blurRadius: 3,
-    ),
+    BoxShadow(color: Color(0x1F1F2230), offset: Offset(0, 1), blurRadius: 3),
   ];
 
   static const List<BoxShadow> bubble = [
-    BoxShadow(
-      color: Color(0x0F1F2230),
-      offset: Offset(0, 1),
-      blurRadius: 4,
-    ),
+    BoxShadow(color: Color(0x0F1F2230), offset: Offset(0, 1), blurRadius: 4),
   ];
 
   static const List<BoxShadow> fab = [
-    BoxShadow(
-      color: Color(0x668196C3),
-      offset: Offset(0, 6),
-      blurRadius: 16,
-    ),
+    BoxShadow(color: Color(0x668196C3), offset: Offset(0, 6), blurRadius: 16),
   ];
 
   static const List<BoxShadow> option = [
-    BoxShadow(
-      color: Color(0x338C96C8),
-      offset: Offset(0, 4),
-      blurRadius: 12,
-    ),
+    BoxShadow(color: Color(0x338C96C8), offset: Offset(0, 4), blurRadius: 12),
   ];
 
   static const List<BoxShadow> toast = [
-    BoxShadow(
-      color: Color(0x2E1F2230),
-      offset: Offset(0, 6),
-      blurRadius: 8,
-    ),
+    BoxShadow(color: Color(0x2E1F2230), offset: Offset(0, 6), blurRadius: 8),
   ];
 }

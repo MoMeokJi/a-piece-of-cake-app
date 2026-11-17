@@ -17,68 +17,73 @@ class DiaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: ColorConfig.bgSurface,
-      borderRadius: AppRadius.circular(AppRadius.xl),
-      child: InkWell(
-        onTap: onTap,
+    // 흰 바탕과 그림자는 바깥 DecoratedBox가 함께 그린다. 그림자를 색 없는 안쪽 박스에 두면
+    // BoxShadow가 박스 내부까지 칠해져 카드가 회색(#F2F2F3)으로 탁해진다.
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: ColorConfig.bgSurface,
         borderRadius: AppRadius.circular(AppRadius.xl),
-        child: Container(
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.circular(AppRadius.xl),
-            boxShadow: AppShadows.card,
-          ),
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    DateConverter.toMonthDayWeekday(diary.createdAt),
-                    style: TextConfig.label.copyWith(
-                      color: ColorConfig.textTertiary,
-                    ),
-                  ),
-                  DiaryColorBar(
-                    first: diary.firstColor.hex.toColor(),
-                    second: diary.secondColor.hex.toColor(),
-                    width: 36,
-                    height: 12,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              Text(diary.summary, style: TextConfig.bodyM),
-              const SizedBox(height: 10),
-              const Divider(
-                height: 1,
-                thickness: 1,
-                color: ColorConfig.borderSubtle,
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  const AppIcon(
-                    AppIcons.headphones,
-                    size: 16,
-                    color: ColorConfig.textSecondary,
-                  ),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      diary.musicLabel,
+        boxShadow: AppShadows.card,
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: AppRadius.circular(AppRadius.xl),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: AppRadius.circular(AppRadius.xl),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      DateConverter.toMonthDayWeekday(diary.createdAt),
                       style: TextConfig.label.copyWith(
-                        color: ColorConfig.textSecondary,
+                        color: ColorConfig.textTertiary,
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                     ),
-                  ),
-                ],
-              ),
-            ],
+                    DiaryColorBar(
+                      first: diary.firstColor.hex.toColor(),
+                      second: diary.secondColor.hex.toColor(),
+                      width: 36,
+                      height: 12,
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(diary.summary, style: TextConfig.bodyM),
+                const SizedBox(height: 10),
+                const Divider(
+                  height: 1,
+                  thickness: 1,
+                  color: ColorConfig.borderSubtle,
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    const AppIcon(
+                      AppIcons.headphones,
+                      size: 16,
+                      color: ColorConfig.textSecondary,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        diary.musicLabel,
+                        style: TextConfig.label.copyWith(
+                          color: ColorConfig.textSecondary,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
