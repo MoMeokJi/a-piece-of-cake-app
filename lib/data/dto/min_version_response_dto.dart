@@ -17,10 +17,9 @@ class MinVersionResponseDto {
 @JsonSerializable()
 class AppVersionResponseDto {
   final String? minVersion;
-  final String? latestVersion;
   final String? storeUrl;
 
-  AppVersionResponseDto({this.minVersion, this.latestVersion, this.storeUrl});
+  AppVersionResponseDto({this.minVersion, this.storeUrl});
 
   factory AppVersionResponseDto.fromJson(Map<String, dynamic> json) =>
       _$AppVersionResponseDtoFromJson(json);

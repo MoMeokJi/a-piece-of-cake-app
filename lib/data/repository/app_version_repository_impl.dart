@@ -20,11 +20,7 @@ class AppVersionRepositoryImpl implements AppVersionRepository {
       final mine = Platform.isIOS ? dto.ios : dto.android;
       final min = mine?.minVersion;
       if (min == null || min.isEmpty) return null;
-      return AppVersionInfo(
-        minVersion: min,
-        latestVersion: mine?.latestVersion,
-        storeUrl: mine?.storeUrl,
-      );
+      return AppVersionInfo(minVersion: min, storeUrl: mine?.storeUrl);
     } catch (e) {
       // 버전 조회 실패로 앱을 막지 않는다.
       AppLogger.error('최소 버전 조회 실패(무시): $e');

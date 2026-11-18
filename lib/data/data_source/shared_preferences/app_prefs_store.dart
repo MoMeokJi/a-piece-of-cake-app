@@ -8,6 +8,9 @@ class AppPrefsStore {
   Future<bool?> getBool(String key) async => (await _prefs).getBool(key);
   Future<void> setBool(String key, bool value) async =>
       (await _prefs).setBool(key, value);
+  Future<String?> getString(String key) async => (await _prefs).getString(key);
+  Future<void> setString(String key, String value) async =>
+      (await _prefs).setString(key, value);
   Future<void> remove(String key) async => (await _prefs).remove(key);
 
   /// 지정한 키만 남기고 전부 지운다.

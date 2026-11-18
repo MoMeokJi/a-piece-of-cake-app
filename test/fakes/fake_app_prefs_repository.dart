@@ -5,6 +5,7 @@ class FakeAppPrefsRepository implements AppPrefsRepository {
   bool legacyCleanupDone = true;
   bool migrationNoticeShown = false;
   bool? pendingNotificationOptIn;
+  String? lastPromptedStoreVersion;
 
   @override
   Future<bool> consumeFreshInstallFlag() async {
@@ -36,4 +37,12 @@ class FakeAppPrefsRepository implements AppPrefsRepository {
     pendingNotificationOptIn = null;
     return value;
   }
+
+  @override
+  Future<String?> getLastPromptedStoreVersion() async =>
+      lastPromptedStoreVersion;
+
+  @override
+  Future<void> setLastPromptedStoreVersion(String versionKey) async =>
+      lastPromptedStoreVersion = versionKey;
 }
