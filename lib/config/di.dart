@@ -10,11 +10,16 @@ import 'package:cake/data/data_source/api/diary/diary_api_impl.dart';
 import 'package:cake/data/data_source/api/dio_client.dart';
 import 'package:cake/data/data_source/api/user/user_api.dart';
 import 'package:cake/data/data_source/api/user/user_api_impl.dart';
+import 'package:cake/data/data_source/store/app_store_lookup_api.dart';
+import 'package:cake/data/data_source/store/app_store_lookup_api_impl.dart';
+import 'package:cake/data/data_source/store/play_update_api.dart';
+import 'package:cake/data/data_source/store/play_update_api_impl.dart';
 import 'package:cake/data/data_source/firebase/messaging/firebase_messaging_manager.dart';
 import 'package:cake/data/data_source/firebase/messaging/firebase_messaging_manager_impl.dart';
 import 'package:cake/data/data_source/shared_preferences/app_prefs_store.dart';
 import 'package:cake/data/repository/app_prefs_repository_impl.dart';
 import 'package:cake/data/repository/app_version_repository_impl.dart';
+import 'package:cake/data/repository/store_update_repository_impl.dart';
 import 'package:cake/data/repository/auth_repository_impl.dart';
 import 'package:cake/data/repository/diary_repository_impl.dart';
 import 'package:cake/data/repository/token_repository_impl.dart';
@@ -29,6 +34,7 @@ import 'package:cake/data/service/social_sign_in_service_impl.dart';
 import 'package:cake/domain/model/diary_detail.dart';
 import 'package:cake/domain/repository/app_prefs_repository.dart';
 import 'package:cake/domain/repository/app_version_repository.dart';
+import 'package:cake/domain/repository/store_update_repository.dart';
 import 'package:cake/domain/repository/auth_repository.dart';
 import 'package:cake/domain/repository/diary_repository.dart';
 import 'package:cake/domain/repository/token_repository.dart';
@@ -85,6 +91,22 @@ Future<void> diSetup() async {
     () => AppVersionApiImpl(dio: getIt<Dio>()),
   );
 
+  // 스토어 최신 버전 조회. iTunes는 앱 서버가 아니라 인터셉터 없는 Dio를 따로 쓴다
+  getIt.registerLazySingleton<Dio>(
+    () => Dio(
+      BaseOptions(
+        baseUrl: 'https://itunes.apple.com',
+        connectTimeout: const Duration(seconds: 5),
+        receiveTimeout: const Duration(seconds: 5),
+      ),
+    ),
+    instanceName: 'itunes',
+  );
+  getIt.registerLazySingleton<AppStoreLookupApi>(
+    () => AppStoreLookupApiImpl(dio: getIt<Dio>(instanceName: 'itunes')),
+  );
+  getIt.registerLazySingleton<PlayUpdateApi>(() => PlayUpdateApiImpl());
+
   getIt.registerLazySingleton<FirebaseMessagingManager>(
     () => FirebaseMessagingManagerImpl(),
   );
@@ -140,6 +162,13 @@ Future<void> diSetup() async {
   );
   getIt.registerLazySingleton<AppVersionRepository>(
     () => AppVersionRepositoryImpl(api: getIt<AppVersionApi>()),
+  );
+  getIt.registerLazySingleton<StoreUpdateRepository>(
+    () => StoreUpdateRepositoryImpl(
+      appStore: getIt<AppStoreLookupApi>(),
+      play: getIt<PlayUpdateApi>(),
+      isIOS: Platform.isIOS,
+    ),
   );
 
   // 화면 간 갱신 통로
