@@ -57,6 +57,23 @@ void main() {
     });
   });
 
+  test('iTunes는 text/javascript로 주므로 문자열 본문도 JSON으로 푼다', () async {
+    adapter.responder = (_) => ResponseBody.fromString(
+      jsonEncode({
+        'resultCount': 1,
+        'results': [
+          {'version': '1.0.0'},
+        ],
+      }),
+      200,
+      headers: {
+        Headers.contentTypeHeader: ['text/javascript; charset=utf-8'],
+      },
+    );
+
+    expect(await api.fetchLatestVersion(), '1.0.0');
+  });
+
   test('결과가 없으면 null', () async {
     adapter.responder = (_) => _json(200, {'resultCount': 0, 'results': []});
 

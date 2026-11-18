@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:cake/config/app_config.dart';
 import 'package:cake/data/data_source/store/app_store_lookup_api.dart';
 import 'package:dio/dio.dart';
@@ -16,11 +18,15 @@ class AppStoreLookupApiImpl implements AppStoreLookupApi {
 
   @override
   Future<String?> fetchLatestVersion() async {
-    final response = await _dio.get<Map<String, dynamic>>(
+    final response = await _dio.get<dynamic>(
       '/kr/lookup',
       queryParameters: {'bundleId': _bundleId},
     );
-    final results = response.data?['results'];
+    // iTunes는 content-type을 text/javascript로 주므로 dio가 JSON으로 풀지 않는다.
+    final data = response.data;
+    final body = data is String ? jsonDecode(data) : data;
+    if (body is! Map) return null;
+    final results = body['results'];
     if (results is! List || results.isEmpty) return null;
     final first = results.first;
     if (first is! Map) return null;
