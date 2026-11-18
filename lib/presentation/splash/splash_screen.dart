@@ -30,6 +30,8 @@ class _SplashScreenState extends State<SplashScreen> {
         break;
       case AppInitState.forceUpdate:
         _showUpdateSheet(viewModel);
+      case AppInitState.optionalUpdate:
+        _showOptionalUpdateSheet(viewModel);
       case AppInitState.showAccountMigrationNotice:
         _showMigrationSheet(viewModel);
       case AppInitState.navigateToHome:
@@ -53,6 +55,22 @@ class _SplashScreenState extends State<SplashScreen> {
     if (go) await viewModel.openStore();
     if (!mounted) return;
     await _showUpdateSheet(viewModel);
+  }
+
+  Future<void> _showOptionalUpdateSheet(SplashViewModel viewModel) async {
+    // 선택 업데이트 (A-7-1): 닫을 수 있고, 어느 쪽을 골라도 이어서 진행한다.
+    final go = await ConfirmSheet.show(
+      context,
+      title: '새 버전이 나왔어요',
+      description: '더 편해진 조각케이크를 만나보세요.\n지금 업데이트할까요?',
+      primaryLabel: '업데이트',
+      secondaryLabel: '나중에',
+      visual: const BrandMark(),
+    );
+    if (!mounted) return;
+    if (go) await viewModel.openStore();
+    if (!mounted) return;
+    await viewModel.dismissOptionalUpdate();
   }
 
   Future<void> _showMigrationSheet(SplashViewModel viewModel) async {
@@ -79,9 +97,7 @@ class _SplashScreenState extends State<SplashScreen> {
     return GradientScaffold(
       gradient: AppGradients.onboarding,
       // A-7: 세로형 흰 로고만 화면 가운데 (너비 150)
-      body: Center(
-        child: SvgPicture.asset(AppImages.logoStacked, width: 150),
-      ),
+      body: Center(child: SvgPicture.asset(AppImages.logoStacked, width: 150)),
     );
   }
 }

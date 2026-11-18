@@ -200,6 +200,7 @@ Future<void> diSetup() async {
   getIt.registerFactory(
     () => SplashViewModel(
       versionRepo: getIt<AppVersionRepository>(),
+      storeRepo: getIt<StoreUpdateRepository>(),
       authRepo: getIt<AuthRepository>(),
       prefsRepo: getIt<AppPrefsRepository>(),
       legacyCleanup: getIt<LegacyDataCleanupService>(),
