@@ -170,4 +170,27 @@ void main() {
 
     expect(vm.state, AppInitState.navigateToLogin);
   });
+
+  test('선택 안내를 닫은 뒤에는 최소 대기 시간을 다시 기다리지 않는다', () async {
+    versionRepo.currentVersion = '2.0.0';
+    storeRepo.status = const StoreUpdateAvailable('2.1.0');
+
+    final vm = SplashViewModel(
+      versionRepo: versionRepo,
+      storeRepo: storeRepo,
+      authRepo: authRepo,
+      prefsRepo: prefsRepo,
+      legacyCleanup: cleanup,
+      minimumDuration: const Duration(milliseconds: 300),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    expect(vm.state, AppInitState.optionalUpdate);
+
+    final stopwatch = Stopwatch()..start();
+    await vm.dismissOptionalUpdate();
+    stopwatch.stop();
+
+    expect(vm.state, AppInitState.navigateToLogin);
+    expect(stopwatch.elapsedMilliseconds, lessThan(150));
+  });
 }

@@ -44,8 +44,11 @@ class SplashViewModel extends ChangeNotifier {
   /// 선택 안내를 띄운 스토어 버전키. 닫을 때 prefs에 저장한다.
   String? _pendingStoreVersionKey;
 
+  /// 스플래시가 시작된 시각. 선택 안내를 닫고 이어 갈 때 최소 대기를 다시 세지 않도록 남긴다.
+  late final DateTime _startTime = DateTime.now();
+
   Future<void> _init() async {
-    final startTime = DateTime.now();
+    final startTime = _startTime;
     try {
       // 1. 버전 판단: 서버 최소 버전(③)과 스토어 최신 버전(②)을 동시에 묻는다.
       //    둘 다 실패를 null/unknown으로 삼키므로 Future.wait가 깨지지 않는다.
@@ -90,7 +93,7 @@ class SplashViewModel extends ChangeNotifier {
     if (key != null) await _prefsRepo.setLastPromptedStoreVersion(key);
     _pendingStoreVersionKey = null;
     try {
-      await _continueAfterVersionCheck(DateTime.now());
+      await _continueAfterVersionCheck(_startTime);
     } catch (e, stackTrace) {
       AppLogger.error('SplashViewModel resume error: $e\n$stackTrace');
       _set(AppInitState.navigateToLogin);
