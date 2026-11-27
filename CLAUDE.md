@@ -66,6 +66,7 @@ dart run flutter_launcher_icons       # 앱 아이콘 재생성 (assets/icon/ �
 ./scripts/deploy.sh android          # Play 내부 테스트 트랙에 업로드 (ios / all)
 ./scripts/deploy.sh all --check-only # 빌드 없이 점검만 (--build-only: 업로드 직전까지)
 bash scripts/test/preflight_test.sh  # 배포 스크립트 테스트
+flutter drive --keep-app-running --driver=test_driver/integration_test.dart --target=integration_test/free_diary_smoke_test.dart -d <기기ID> --dart-define-from-file=$HOME/development/keys/cake-social-login.json   # 실기기 스모크(로그인된 기기에서 자유 일기 하나를 실제로 쓴다, 스크린샷은 build/screenshots/). --keep-app-running을 빼면 끝날 때 앱을 지워 로그인이 날아간다
 ```
 
 배포 스크립트는 rbenv Ruby(`.ruby-version`)와 Android SDK의 `aapt2`를 쓴다. 새 맥에서는

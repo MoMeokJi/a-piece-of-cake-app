@@ -50,6 +50,8 @@ dev_dependencies:
  freezed: ^3.1.0
  json_serializable: ^6.8.0
  flutter_launcher_icons: ^0.14.4
+ integration_test:
+  sdk: flutter
 
 # 네이티브 스플래시 (Flutter가 뜨기 전 화면). 피그마 A-7과 같게: 온보딩 그라데이션 + 흰 세로 로고 150.
 # 원본 PNG는 assets/splash/ (번들에는 안 들어감). `dart run flutter_native_splash:create`
