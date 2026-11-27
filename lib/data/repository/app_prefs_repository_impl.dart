@@ -10,7 +10,6 @@ class AppPrefsRepositoryImpl implements AppPrefsRepository {
   static const String installedKey = 'is_app_installed';
   static const String legacyCleanupKey = 'legacy_cleanup_done_v2';
   static const String migrationNoticeKey = 'account_migration_notice_shown';
-  static const String pendingNotificationKey = 'pending_notification_opt_in';
   static const String lastPromptedStoreVersionKey =
       'last_prompted_store_version';
 
@@ -37,17 +36,6 @@ class AppPrefsRepositoryImpl implements AppPrefsRepository {
   @override
   Future<void> markAccountMigrationNoticeShown() =>
       _store.setBool(migrationNoticeKey, true);
-
-  @override
-  Future<void> savePendingNotificationOptIn(bool enabled) =>
-      _store.setBool(pendingNotificationKey, enabled);
-
-  @override
-  Future<bool?> takePendingNotificationOptIn() async {
-    final value = await _store.getBool(pendingNotificationKey);
-    if (value != null) await _store.remove(pendingNotificationKey);
-    return value;
-  }
 
   @override
   Future<String?> getLastPromptedStoreVersion() =>

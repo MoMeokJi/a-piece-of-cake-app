@@ -24,12 +24,19 @@ class LoginScreen extends StatelessWidget {
     LoginViewModel viewModel,
     SocialProvider provider,
   ) async {
-    if (!viewModel.termsAgreed) {
-      final result = await TermsSheet.show(context);
-      if (result == null) return; // 시트를 닫았다
-      await viewModel.agreeTerms(notificationOptIn: result.notificationOptIn);
+    // 로그인 도중 약관이 개정되면(TERMS_AGREEMENT_REQUIRED) 동의가 비워진다.
+    // 그때는 목록을 다시 받아 시트를 한 번 더 띄운다.
+    for (var attempt = 0; attempt < 2; attempt++) {
+      if (!viewModel.termsAgreed) {
+        final terms = await viewModel.loadTerms(provider);
+        if (terms == null || !context.mounted) return;
+        final agreedIds = await TermsSheet.show(context, terms);
+        if (agreedIds == null) return; // 시트를 닫았다
+        viewModel.agreeTerms(agreedIds);
+      }
+      await viewModel.signIn(provider);
+      if (viewModel.termsAgreed || !context.mounted) return;
     }
-    await viewModel.signIn(provider);
   }
 
   @override

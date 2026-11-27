@@ -1,10 +1,12 @@
 import 'package:cake/config/service_config.dart';
 import 'package:cake/data/dto/auth_token_response_dto.dart';
 import 'package:cake/data/dto/diary_stats_response_dto.dart';
+import 'package:cake/data/dto/terms_list_response_dto.dart';
 import 'package:cake/data/dto/user_me_response_dto.dart';
 import 'package:cake/domain/enum/social_provider.dart';
 import 'package:cake/domain/model/auth_session.dart';
 import 'package:cake/domain/model/diary_stats.dart';
+import 'package:cake/domain/model/terms_item.dart';
 import 'package:cake/domain/model/user_profile.dart';
 
 extension UserMeResponseMapper on UserMeResponseDto {
@@ -31,7 +33,10 @@ extension AuthTokenResponseMapper on AuthTokenResponseDto {
   AuthSession? toAuthSession() {
     final access = accessToken;
     final refresh = refreshToken;
-    if (access == null || access.isEmpty || refresh == null || refresh.isEmpty) {
+    if (access == null ||
+        access.isEmpty ||
+        refresh == null ||
+        refresh.isEmpty) {
       return null;
     }
     return AuthSession(
@@ -43,4 +48,20 @@ extension AuthTokenResponseMapper on AuthTokenResponseDto {
       nickname: nickname,
     );
   }
+}
+
+extension TermsListResponseMapper on TermsListResponseDto {
+  /// id나 제목이 없는 항목은 그릴 수도 보낼 수도 없어 버린다. 순서는 서버 순서 그대로.
+  List<TermsItem> toTermsItems() => [
+    for (final item in terms ?? const <TermsItemDto>[])
+      if (item.id != null && (item.title ?? '').isNotEmpty)
+        TermsItem(
+          id: item.id!,
+          title: item.title!,
+          required: item.required ?? false,
+          contentPath: (item.contentPath ?? '').isEmpty
+              ? null
+              : item.contentPath,
+        ),
+  ];
 }

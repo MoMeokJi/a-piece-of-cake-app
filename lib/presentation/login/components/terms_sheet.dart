@@ -1,4 +1,5 @@
 import 'package:cake/config/api_config.dart';
+import 'package:cake/domain/model/terms_item.dart';
 import 'package:cake/ui/common_components/app_bottom_sheet.dart';
 import 'package:cake/ui/common_components/app_button.dart';
 import 'package:cake/ui/common_components/app_checkbox.dart';
@@ -10,42 +11,45 @@ import 'package:cake/ui/style/text_config.dart';
 import 'package:cake/utils/external_links.dart';
 import 'package:flutter/material.dart';
 
-class TermsResult {
-  final bool notificationOptIn;
-  const TermsResult({required this.notificationOptIn});
-}
-
-/// A-8 약관 동의 바텀시트. 필수 두 개에 동의해야 버튼이 켜진다.
+/// A-8 약관 동의 바텀시트. 항목은 서버(`GET /auth/terms`)가 준 순서대로 그리고
+/// 종류별로 분기하지 않는다. 필수 항목에 모두 동의해야 버튼이 켜진다.
 class TermsSheet {
   TermsSheet._();
 
-  static Future<TermsResult?> show(BuildContext context) {
-    return AppBottomSheet.show<TermsResult>(
+  /// 동의하면 체크한 항목의 id(선택 항목 포함)를, 닫으면 null을 돌려준다.
+  static Future<List<int>?> show(BuildContext context, List<TermsItem> terms) {
+    return AppBottomSheet.show<List<int>>(
       context,
-      builder: (context) => const _TermsBody(),
+      builder: (context) => TermsSheetBody(terms: terms),
     );
   }
 }
 
-class _TermsBody extends StatefulWidget {
-  const _TermsBody();
+@visibleForTesting
+class TermsSheetBody extends StatefulWidget {
+  final List<TermsItem> terms;
+
+  const TermsSheetBody({super.key, required this.terms});
 
   @override
-  State<_TermsBody> createState() => _TermsBodyState();
+  State<TermsSheetBody> createState() => _TermsSheetBodyState();
 }
 
-class _TermsBodyState extends State<_TermsBody> {
-  bool _service = false;
-  bool _privacy = false;
-  bool _notification = false;
+class _TermsSheetBodyState extends State<TermsSheetBody> {
+  final Set<int> _checked = {};
 
-  bool get _all => _service && _privacy && _notification;
-  bool get _required => _service && _privacy;
+  bool get _all => widget.terms.every((t) => _checked.contains(t.id));
+  bool get _required => widget.terms
+      .where((t) => t.required)
+      .every((t) => _checked.contains(t.id));
 
   void _toggleAll(bool value) => setState(() {
-    _service = value;
-    _privacy = value;
-    _notification = value;
+    _checked.clear();
+    if (value) _checked.addAll(widget.terms.map((t) => t.id));
+  });
+
+  void _toggle(TermsItem item, bool value) => setState(() {
+    value ? _checked.add(item.id) : _checked.remove(item.id);
   });
 
   @override
@@ -75,100 +79,113 @@ class _TermsBodyState extends State<_TermsBody> {
           ),
         ),
         const SizedBox(height: 20),
-        _TermsItem(
-          checked: _service,
-          onChanged: (v) => setState(() => _service = v),
-          prefix: '[필수]',
-          prefixColor: ColorConfig.textAccent,
-          label: '서비스 이용약관',
-          onView: () => ExternalLinks.open(ApiConfig.serviceTermUrl),
-        ),
-        _TermsItem(
-          checked: _privacy,
-          onChanged: (v) => setState(() => _privacy = v),
-          prefix: '[필수]',
-          prefixColor: ColorConfig.textAccent,
-          label: '개인정보 수집 및 이용',
-          onView: () => ExternalLinks.open(ApiConfig.privacyPolicyUrl),
-        ),
-        _TermsItem(
-          checked: _notification,
-          onChanged: (v) => setState(() => _notification = v),
-          prefix: '[선택]',
-          prefixColor: ColorConfig.textTertiary,
-          label: '기록 알림 받기',
+        // 작은 화면에서 넘치면 항목 영역만 스크롤하고 버튼은 화면 안에 남긴다.
+        Flexible(
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final item in widget.terms)
+                  _TermsItemRow(
+                    item: item,
+                    checked: _checked.contains(item.id),
+                    onChanged: (v) => _toggle(item, v),
+                  ),
+              ],
+            ),
+          ),
         ),
         const SizedBox(height: 20),
         AppButton(
           label: '동의하고 시작하기',
           enabled: _required,
-          onPressed: () => Navigator.of(
-            context,
-          ).pop(TermsResult(notificationOptIn: _notification)),
+          onPressed: () => Navigator.of(context).pop([
+            for (final item in widget.terms)
+              if (_checked.contains(item.id)) item.id,
+          ]),
         ),
       ],
     );
   }
 }
 
-class _TermsItem extends StatelessWidget {
+class _TermsItemRow extends StatelessWidget {
+  final TermsItem item;
   final bool checked;
   final ValueChanged<bool> onChanged;
-  final String prefix;
-  final Color prefixColor;
-  final String label;
-  final VoidCallback? onView;
 
-  const _TermsItem({
+  const _TermsItemRow({
+    required this.item,
     required this.checked,
     required this.onChanged,
-    required this.prefix,
-    required this.prefixColor,
-    required this.label,
-    this.onView,
   });
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 48,
-      child: Row(
-        children: [
-          const SizedBox(width: 16),
-          Expanded(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => onChanged(!checked),
-              child: Row(
-                children: [
-                  AppCheckbox(checked: checked, onChanged: onChanged, size: 20),
-                  const SizedBox(width: 12),
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(
-                          text: prefix,
-                          style: TextConfig.bodyM.copyWith(color: prefixColor),
-                        ),
-                        TextSpan(text: ' $label', style: TextConfig.bodyM),
-                      ],
+    final contentPath = item.contentPath;
+    // 줄 전체가 체크 영역이다. `>`만 본문 보기.
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => onChanged(!checked),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 48),
+        child: Row(
+          children: [
+            const SizedBox(width: 16),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                // 제목이 두 줄이면 체크박스는 첫 줄(줄 높이 24)에 맞춘다.
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: AppCheckbox(
+                        checked: checked,
+                        onChanged: onChanged,
+                        size: 20,
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 12),
+                    // 무엇에 동의하는지 다 보여야 하므로 말줄임 없이 줄바꿈한다.
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(
+                              text: item.required ? '[필수]' : '[선택]',
+                              style: TextConfig.bodyM.copyWith(
+                                color: item.required
+                                    ? ColorConfig.textAccent
+                                    : ColorConfig.textTertiary,
+                              ),
+                            ),
+                            TextSpan(
+                              text: ' ${item.title}',
+                              style: TextConfig.bodyM,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          if (onView != null)
-            AppIconButton(
-              icon: AppIcons.chevronRight,
-              iconSize: 18,
-              color: ColorConfig.textSecondary,
-              semanticLabel: '$label 보기',
-              onPressed: onView,
-            )
-          else
-            const SizedBox(width: 44),
-        ],
+            if (contentPath != null)
+              AppIconButton(
+                icon: AppIcons.chevronRight,
+                iconSize: 18,
+                color: ColorConfig.textSecondary,
+                semanticLabel: '${item.title} 보기',
+                onPressed: () =>
+                    ExternalLinks.open('${ApiConfig.baseUrl}$contentPath'),
+              )
+            else
+              const SizedBox(width: 44),
+          ],
+        ),
       ),
     );
   }

@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:cake/domain/enum/social_provider.dart';
 import 'package:cake/domain/exception/app_exception.dart';
-import 'package:cake/domain/repository/app_prefs_repository.dart';
+import 'package:cake/domain/model/terms_item.dart';
 import 'package:cake/domain/repository/auth_repository.dart';
 import 'package:cake/domain/service/analytics_service.dart';
 import 'package:cake/presentation/common/app_error_messages.dart';
@@ -25,17 +25,14 @@ class LoginToNicknameSetup extends LoginOutcome {
 
 class LoginViewModel extends ChangeNotifier {
   final AuthRepository _authRepo;
-  final AppPrefsRepository _prefsRepo;
   final AnalyticsService _analytics;
   final bool _isAndroid;
 
   LoginViewModel({
     required AuthRepository authRepo,
-    required AppPrefsRepository prefsRepo,
     required AnalyticsService analytics,
     bool? isAndroid,
   }) : _authRepo = authRepo,
-       _prefsRepo = prefsRepo,
        _analytics = analytics,
        _isAndroid = isAndroid ?? Platform.isAndroid;
 
@@ -48,8 +45,9 @@ class LoginViewModel extends ChangeNotifier {
   SocialProvider? get loadingProvider => _loadingProvider;
   bool get isLoading => _loadingProvider != null;
 
-  bool _termsAgreed = false;
-  bool get termsAgreed => _termsAgreed;
+  /// 약관 시트에서 체크한 항목 id. 아직 동의 전이면 null.
+  List<int>? _agreedTermsIds;
+  bool get termsAgreed => _agreedTermsIds != null;
 
   LoginOutcome? _outcome;
   LoginOutcome? get outcome => _outcome;
@@ -63,10 +61,34 @@ class LoginViewModel extends ChangeNotifier {
 
   SocialProvider? _lastProvider;
 
-  /// 약관 시트에서 동의했을 때. 알림 선택값은 가입 직후 서버에 보낼 때까지 보관.
-  Future<void> agreeTerms({required bool notificationOptIn}) async {
-    _termsAgreed = true;
-    await _prefsRepo.savePendingNotificationOptIn(notificationOptIn);
+  /// 약관 시트에 그릴 목록을 받는다. 받는 동안 누른 버튼이 로딩으로 보인다.
+  /// 못 받았거나 비어 있으면 토스트를 세우고 null (시트를 띄우지 않는다).
+  Future<List<TermsItem>?> loadTerms(SocialProvider provider) async {
+    if (isLoading) return null;
+    _loadingProvider = provider;
+    notifyListeners();
+
+    try {
+      final terms = await _authRepo.fetchTerms();
+      if (terms.isNotEmpty) return terms;
+      AppLogger.error('약관 목록이 비어 있음');
+      _showToast(AppErrorMessages.termsLoadFailed, isError: true);
+    } catch (e) {
+      AppLogger.error('약관 목록 조회 실패: $e');
+      _showToast(
+        AppErrorMessages.of(e, fallback: AppErrorMessages.termsLoadFailed),
+        isError: true,
+      );
+    } finally {
+      _loadingProvider = null;
+      notifyListeners();
+    }
+    return null;
+  }
+
+  /// 약관 시트에서 동의했을 때. 체크한 id(선택 항목 포함)는 로그인 요청에 실어 보낸다.
+  void agreeTerms(List<int> agreedTermsIds) {
+    _agreedTermsIds = List.unmodifiable(agreedTermsIds);
     notifyListeners();
   }
 
@@ -78,7 +100,10 @@ class LoginViewModel extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final session = await _authRepo.signIn(provider);
+      final session = await _authRepo.signIn(
+        provider,
+        agreedTermsIds: _agreedTermsIds ?? const [],
+      );
       _analytics.logLogin(provider.name);
       if (session.isNewMember) {
         _analytics.logSignUp(provider.name);
@@ -89,6 +114,10 @@ class LoginViewModel extends ChangeNotifier {
       }
     } on SocialSignInCancelledException {
       _showToast(AppErrorMessages.loginCancelled, isError: false);
+    } on TermsAgreementRequiredException {
+      // 시트를 띄운 뒤 약관이 개정됐다. 동의를 비우면 화면이 목록을 다시 받아 시트를 다시 띄운다.
+      _agreedTermsIds = null;
+      _showToast(AppErrorMessages.termsChanged, isError: false);
     } on AppException catch (e) {
       AppLogger.error('로그인 실패: $e');
       _showToast(
@@ -110,7 +139,11 @@ class LoginViewModel extends ChangeNotifier {
     if (provider != null) await signIn(provider);
   }
 
-  void _showToast(String message, {required bool isError, bool retryable = false}) {
+  void _showToast(
+    String message, {
+    required bool isError,
+    bool retryable = false,
+  }) {
     _toastMessage = message;
     _toastIsError = isError;
     _toastRetryable = retryable;

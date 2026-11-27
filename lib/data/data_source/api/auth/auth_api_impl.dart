@@ -1,6 +1,7 @@
 import 'package:cake/data/data_source/api/auth/auth_api.dart';
 import 'package:cake/data/data_source/api/auth_interceptor.dart';
 import 'package:cake/data/dto/auth_token_response_dto.dart';
+import 'package:cake/data/dto/terms_list_response_dto.dart';
 import 'package:dio/dio.dart';
 
 class AuthApiImpl implements AuthApi {
@@ -14,10 +15,17 @@ class AuthApiImpl implements AuthApi {
   );
 
   @override
+  Future<TermsListResponseDto> getTerms() async {
+    final response = await _dio.get('/auth/terms', options: _noAuth);
+    return TermsListResponseDto.fromJson(response.data as Map<String, dynamic>);
+  }
+
+  @override
   Future<AuthTokenResponseDto> loginWithGoogle({
     required String idToken,
     required String deviceId,
     required String os,
+    required List<int> agreedTermsIds,
     String? fcmToken,
   }) async {
     final response = await _dio.post(
@@ -26,6 +34,7 @@ class AuthApiImpl implements AuthApi {
         'idToken': idToken,
         'deviceId': deviceId,
         'os': os,
+        'agreedTermsIds': agreedTermsIds,
         if (fcmToken != null) 'fcmToken': fcmToken,
       },
       options: _noAuth,
@@ -40,6 +49,7 @@ class AuthApiImpl implements AuthApi {
     required String nonce,
     required String deviceId,
     required String os,
+    required List<int> agreedTermsIds,
     String? fcmToken,
   }) async {
     final response = await _dio.post(
@@ -50,6 +60,7 @@ class AuthApiImpl implements AuthApi {
         'nonce': nonce,
         'deviceId': deviceId,
         'os': os,
+        'agreedTermsIds': agreedTermsIds,
         if (fcmToken != null) 'fcmToken': fcmToken,
       },
       options: _noAuth,

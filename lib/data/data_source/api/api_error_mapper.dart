@@ -17,9 +17,10 @@ AppException? mapDioException(DioException e) {
 
   final code = ApiErrorCode.fromResponse(response);
   return switch ((response.statusCode, code)) {
-    (429, _) ||
-    (_, ApiErrorCode.diaryDailyLimitExceeded) =>
+    (429, _) || (_, ApiErrorCode.diaryDailyLimitExceeded) =>
       const DiaryDailyLimitExceededException(),
+    (_, ApiErrorCode.termsAgreementRequired) =>
+      const TermsAgreementRequiredException(),
     (_, ApiErrorCode.validationFailed) => const ValidationFailedException(),
     (_, ApiErrorCode.diaryNotFound) => const DiaryNotFoundException(),
     (_, ApiErrorCode.socialTokenInvalid) => const SocialSignInFailedException(

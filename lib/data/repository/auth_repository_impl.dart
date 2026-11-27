@@ -6,6 +6,7 @@ import 'package:cake/data/mapper/user_mapper.dart';
 import 'package:cake/domain/enum/social_provider.dart';
 import 'package:cake/domain/exception/app_exception.dart';
 import 'package:cake/domain/model/auth_session.dart';
+import 'package:cake/domain/model/terms_item.dart';
 import 'package:cake/domain/repository/auth_repository.dart';
 import 'package:cake/domain/repository/token_repository.dart';
 import 'package:cake/domain/service/fcm_service.dart';
@@ -35,7 +36,20 @@ class AuthRepositoryImpl implements AuthRepository {
   static String get _os => Platform.isAndroid ? 'AND' : 'IOS';
 
   @override
-  Future<AuthSession> signIn(SocialProvider provider) async {
+  Future<List<TermsItem>> fetchTerms() async {
+    try {
+      final dto = await _authApi.getTerms();
+      return dto.toTermsItems();
+    } on DioException catch (e) {
+      throw mapOrRethrow(e);
+    }
+  }
+
+  @override
+  Future<AuthSession> signIn(
+    SocialProvider provider, {
+    required List<int> agreedTermsIds,
+  }) async {
     final credential = await _socialSignIn.signIn(provider);
     final deviceId = await _tokenRepository.getOrCreateDeviceId();
     final fcmToken = await _currentFcmToken();
@@ -46,6 +60,7 @@ class AuthRepositoryImpl implements AuthRepository {
           idToken: credential.idToken,
           deviceId: deviceId,
           os: _os,
+          agreedTermsIds: agreedTermsIds,
           fcmToken: fcmToken,
         ),
         SocialProvider.apple => await _authApi.loginWithApple(
@@ -54,6 +69,7 @@ class AuthRepositoryImpl implements AuthRepository {
           nonce: credential.nonce ?? '',
           deviceId: deviceId,
           os: _os,
+          agreedTermsIds: agreedTermsIds,
           fcmToken: fcmToken,
         ),
       };
@@ -77,7 +93,10 @@ class AuthRepositoryImpl implements AuthRepository {
       );
     } on DioException catch (e) {
       final mapped = mapDioException(e);
-      if (mapped is NetworkUnavailableException) throw mapped;
+      if (mapped is NetworkUnavailableException ||
+          mapped is TermsAgreementRequiredException) {
+        throw mapped!;
+      }
       throw SocialSignInFailedException(
         '서버 로그인 실패 ${e.response?.statusCode ?? ''}',
       );

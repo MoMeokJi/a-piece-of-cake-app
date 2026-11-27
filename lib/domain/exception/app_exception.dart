@@ -18,6 +18,12 @@ class SocialSignInFailedException extends AppException {
   const SocialSignInFailedException([super.message = '소셜 로그인 실패']);
 }
 
+/// 서버 400 TERMS_AGREEMENT_REQUIRED. 신규 가입에 필수 동의가 빠졌다
+/// (시트를 띄운 뒤 약관이 개정된 경우 포함). 목록을 다시 받아 동의를 다시 받는다.
+class TermsAgreementRequiredException extends AppException {
+  const TermsAgreementRequiredException() : super('필수 약관 동의 필요');
+}
+
 /// 서버 429 DIARY_DAILY_LIMIT_EXCEEDED
 class DiaryDailyLimitExceededException extends AppException {
   const DiaryDailyLimitExceededException() : super('오늘 작성 한도 초과');

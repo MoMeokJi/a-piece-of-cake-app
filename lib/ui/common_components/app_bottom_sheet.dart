@@ -22,12 +22,15 @@ class AppBottomSheet {
       context: context,
       isScrollControlled: true,
       useRootNavigator: true,
+      useSafeArea: true,
       isDismissible: isDismissible,
       enableDrag: enableDrag,
       backgroundColor: ColorConfig.bgSurface,
       barrierColor: ColorConfig.bgDim,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.sheet)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(AppRadius.sheet),
+        ),
       ),
       builder: (context) => Padding(
         padding: EdgeInsets.only(
@@ -42,7 +45,8 @@ class AppBottomSheet {
           children: [
             const Center(child: SheetHandle()),
             SizedBox(height: gap),
-            builder(context),
+            // 내용이 화면보다 길면 내용 쪽에서 스크롤할 수 있게 높이를 묶어 준다.
+            Flexible(child: builder(context)),
           ],
         ),
       ),

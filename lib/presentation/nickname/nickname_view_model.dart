@@ -1,5 +1,4 @@
 import 'package:cake/domain/exception/app_exception.dart';
-import 'package:cake/domain/repository/app_prefs_repository.dart';
 import 'package:cake/domain/repository/auth_repository.dart';
 import 'package:cake/domain/repository/user_repository.dart';
 import 'package:cake/presentation/common/app_error_messages.dart';
@@ -9,24 +8,22 @@ import 'package:cake/utils/app_logger.dart';
 import 'package:flutter/material.dart';
 
 /// 닉네임 설정(가입 직후)과 닉네임 변경(마이) 공용.
-/// [isOnboarding]이면 저장 뒤 약관에서 고른 알림 설정과 FCM 토큰도 서버에 올린다.
+/// [isOnboarding]이면 저장 뒤 FCM 토큰도 서버에 올린다. 약관에서 고른 알림 설정은
+/// 서버가 가입 때 이미 반영했다.
 class NicknameViewModel extends ChangeNotifier {
   final UserRepository _userRepo;
   final AuthRepository _authRepo;
-  final AppPrefsRepository _prefsRepo;
   final ProfileChangeNotifier _profileChanges;
   final bool isOnboarding;
 
   NicknameViewModel({
     required UserRepository userRepo,
     required AuthRepository authRepo,
-    required AppPrefsRepository prefsRepo,
     required ProfileChangeNotifier profileChanges,
     required this.isOnboarding,
     String? initialNickname,
   }) : _userRepo = userRepo,
        _authRepo = authRepo,
-       _prefsRepo = prefsRepo,
        _profileChanges = profileChanges,
        _prefilledFromProvider =
            initialNickname != null && initialNickname.trim().isNotEmpty {
@@ -76,7 +73,7 @@ class NicknameViewModel extends ChangeNotifier {
     try {
       await _userRepo.updateNickname(nickname);
       _profileChanges.notifyChanged(); // 홈 인사말 갱신
-      if (isOnboarding) await _finishOnboarding();
+      if (isOnboarding) await _authRepo.registerFcmToken();
       _saved = true;
     } on ValidationFailedException {
       _toastMessage = '닉네임 형식을 확인해 주세요';
@@ -87,18 +84,6 @@ class NicknameViewModel extends ChangeNotifier {
       _isSaving = false;
       notifyListeners();
     }
-  }
-
-  Future<void> _finishOnboarding() async {
-    final optIn = await _prefsRepo.takePendingNotificationOptIn();
-    if (optIn == true) {
-      try {
-        await _userRepo.updateNotification(true);
-      } catch (e) {
-        AppLogger.error('알림 설정 저장 실패(무시): $e');
-      }
-    }
-    await _authRepo.registerFcmToken();
   }
 
   void clearToast() => _toastMessage = null;

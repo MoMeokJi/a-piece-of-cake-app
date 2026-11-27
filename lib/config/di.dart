@@ -209,7 +209,6 @@ Future<void> diSetup() async {
   getIt.registerFactory(
     () => LoginViewModel(
       authRepo: getIt<AuthRepository>(),
-      prefsRepo: getIt<AppPrefsRepository>(),
       analytics: getIt<AnalyticsService>(),
     ),
   );
@@ -217,7 +216,6 @@ Future<void> diSetup() async {
     (isOnboarding, initialNickname) => NicknameViewModel(
       userRepo: getIt<UserRepository>(),
       authRepo: getIt<AuthRepository>(),
-      prefsRepo: getIt<AppPrefsRepository>(),
       profileChanges: getIt<ProfileChangeNotifier>(),
       isOnboarding: isOnboarding,
       initialNickname: initialNickname,

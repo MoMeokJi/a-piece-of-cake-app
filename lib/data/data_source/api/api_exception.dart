@@ -10,6 +10,7 @@ class ApiErrorCode {
   static const String tokenInvalid = 'TOKEN_INVALID';
   static const String refreshInvalid = 'REFRESH_INVALID';
   static const String socialTokenInvalid = 'SOCIAL_TOKEN_INVALID';
+  static const String termsAgreementRequired = 'TERMS_AGREEMENT_REQUIRED';
   static const String validationFailed = 'VALIDATION_FAILED';
   static const String diaryDailyLimitExceeded = 'DIARY_DAILY_LIMIT_EXCEEDED';
   static const String diaryNotFound = 'DIARY_NOT_FOUND';

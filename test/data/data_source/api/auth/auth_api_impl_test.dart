@@ -53,6 +53,7 @@ void main() {
         'idToken': 'id',
         'deviceId': 'uuid',
         'os': 'IOS',
+        'agreedTermsIds': [1, 2, 4],
         'fcmToken': 'fcm',
       });
       expect(options.headers.containsKey('Authorization'), isFalse);
@@ -69,6 +70,7 @@ void main() {
       idToken: 'id',
       deviceId: 'uuid',
       os: 'IOS',
+      agreedTermsIds: [1, 2, 4],
       fcmToken: 'fcm',
     );
 
@@ -84,6 +86,7 @@ void main() {
       expect(data['identityToken'], 'idt');
       expect(data['authorizationCode'], 'code');
       expect(data['nonce'], 'nonce');
+      expect(data['agreedTermsIds'], [1, 2, 3]);
       expect(data.containsKey('fcmToken'), isFalse);
       return _json(200, {'accessToken': 'a', 'refreshToken': 'r'});
     };
@@ -94,7 +97,39 @@ void main() {
       nonce: 'nonce',
       deviceId: 'uuid',
       os: 'IOS',
+      agreedTermsIds: [1, 2, 3],
     );
+  });
+
+  test('getTerms는 인증 헤더 없이 GET /auth/terms', () async {
+    adapter.responder = (options) {
+      expect(options.method, 'GET');
+      expect(options.path, '/auth/terms');
+      expect(options.headers.containsKey('Authorization'), isFalse);
+      return _json(200, {
+        'terms': [
+          {
+            'id': 1,
+            'title': '서비스 이용약관',
+            'required': true,
+            'contentPath': '/terms',
+          },
+          {
+            'id': 4,
+            'title': '기록 알림 받기',
+            'required': false,
+            'contentPath': null,
+          },
+        ],
+      });
+    };
+
+    final dto = await api.getTerms();
+
+    expect(dto.terms!.map((t) => t.id), [1, 4]);
+    expect(dto.terms!.first.contentPath, '/terms');
+    expect(dto.terms!.last.required, isFalse);
+    expect(dto.terms!.last.contentPath, isNull);
   });
 
   test('updateFcmToken은 PUT /auth/devices/fcm-token', () async {

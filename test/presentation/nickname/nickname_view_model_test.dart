@@ -4,14 +4,12 @@ import 'package:cake/presentation/common/profile_change_notifier.dart';
 import 'package:cake/presentation/nickname/nickname_view_model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../fakes/fake_app_prefs_repository.dart';
 import '../../fakes/fake_auth_repository.dart';
 import '../../fakes/fake_user_repository.dart';
 
 void main() {
   late FakeUserRepository userRepo;
   late FakeAuthRepository authRepo;
-  late FakeAppPrefsRepository prefsRepo;
 
   late ProfileChangeNotifier profileChanges;
   late int profileChangeCount;
@@ -19,7 +17,6 @@ void main() {
   setUp(() {
     userRepo = FakeUserRepository();
     authRepo = FakeAuthRepository();
-    prefsRepo = FakeAppPrefsRepository();
     profileChanges = ProfileChangeNotifier();
     profileChangeCount = 0;
     profileChanges.addListener(() => profileChangeCount++);
@@ -29,7 +26,6 @@ void main() {
       NicknameViewModel(
         userRepo: userRepo,
         authRepo: authRepo,
-        prefsRepo: prefsRepo,
         profileChanges: profileChanges,
         isOnboarding: isOnboarding,
         initialNickname: initial,
@@ -85,26 +81,15 @@ void main() {
     expect(vm.canSave, isTrue);
   });
 
-  test('가입 흐름: 저장 뒤 보관된 알림 선택을 보내고 FCM 토큰을 등록한다', () async {
-    prefsRepo.pendingNotificationOptIn = true;
+  test('가입 흐름: 저장 뒤 FCM 토큰을 등록한다. 알림 설정은 서버가 가입 때 처리한다', () async {
     final vm = build(initial: '서윤');
 
     await vm.save();
 
     expect(userRepo.savedNicknames, ['서윤']);
-    expect(userRepo.notificationUpdates, [true]);
-    expect(prefsRepo.pendingNotificationOptIn, isNull);
+    expect(userRepo.notificationUpdates, isEmpty);
     expect(authRepo.registerFcmCallCount, 1);
     expect(vm.saved, isTrue);
-  });
-
-  test('알림을 끄고 가입하면 알림 API를 부르지 않는다 (기본 꺼짐)', () async {
-    prefsRepo.pendingNotificationOptIn = false;
-    final vm = build(initial: '서윤');
-
-    await vm.save();
-
-    expect(userRepo.notificationUpdates, isEmpty);
   });
 
   test('변경 흐름: 저장만 하고 알림·FCM은 건드리지 않는다', () async {
