@@ -39,11 +39,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 800));
       await tester.tap(find.byType(TextField));
       await tester.pump(const Duration(milliseconds: 300));
-      await tester.enterText(
-        find.byType(TextField),
-        '조각케이크 2.0.0 출시 전 실기기 테스트 일기예요. '
-        '서버 통신이 잘 되는지 확인하려고 적어 봅니다. 오늘도 수고했어요!',
-      );
+      await tester.enterText(find.byType(TextField), _diaryText);
       await tester.pump(const Duration(milliseconds: 300));
       await binding.takeScreenshot('03_typed');
 
@@ -56,6 +52,14 @@ void main() {
     timeout: const Timeout(Duration(minutes: 5)),
   );
 }
+
+/// 쓸 일기 본문. 심사용 계정처럼 남에게 보일 일기를 쓸 때는
+/// `--dart-define=SMOKE_DIARY_TEXT=...`로 바꾼다.
+const _diaryText = String.fromEnvironment(
+  'SMOKE_DIARY_TEXT',
+  defaultValue: '조각케이크 2.0.0 출시 전 실기기 테스트 일기예요. '
+      '서버 통신이 잘 되는지 확인하려고 적어 봅니다. 오늘도 수고했어요!',
+);
 
 FlutterExceptionHandler? _testOnError;
 
