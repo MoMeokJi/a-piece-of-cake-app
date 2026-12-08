@@ -37,6 +37,9 @@
 			</array>
 		</dict>
 	</array>
+	<!-- 수출 규정 신고: 앱이 쓰는 암호화는 HTTPS와 키체인(OS 제공)뿐이다. 자체 암호화를 넣게 되면 다시 검토한다. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>

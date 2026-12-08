@@ -92,6 +92,7 @@ freezed 모델이나 DTO를 고치면 build_runner를 반드시 다시 돌린다
 - **푸시 탭은 data 서비스가 화면을 옮기지 않는다.** `FCMServiceImpl`·`NotificationServiceImpl`은 탭을 `PushEventService.publish`로 넘기기만 하고, 로그인된 `MainViewModel`이 받아 `diaryIdToOpen`을 세우면 `MainScreen`이 `/diary-detail`을 push한다. 같은 일기 상세가 맨 위에 있으면 push하지 않는다. 듣는 쪽이 없을 때(앱이 알림으로 켜짐, 로그인 전) 들어온 탭은 `takePending`으로 보류된다. 포그라운드 수신은 어느 플랫폼도 이동하지 않고 `publishReceived`로만 알린다 (iOS는 OS 배너, Android는 로컬 알림). 열려 있는 `DiaryDetailViewModel`은 자기 일기의 시식평 수신·탭을 듣고 `refreshQuietly`로 로딩 없이 갱신한다. 백그라운드 아이솔레이트 핸들러는 없다. 토큰은 세션이 있을 때 `AuthRepository.registerFcmToken`이 등록하고 `onTokenRefresh`에도 다시 등록한다. 알림 권한은 `FCMService.initialize`의 `requestPermission` 한 곳에서만 묻는다
 - **서버 PATCH는 본문만 받는다.** 상세의 "수정하기"(`/diary-edit`)에서 사진은 보여주기만 하고 추가·삭제를 지원하지 않는다
 - **Xcode에서 바로 Archive하지 않는다.** 버전은 `flutter build`가 `pubspec.yaml`에서 `ios/Flutter/Generated.xcconfig`로 복사할 때 들어간다. Xcode Archive만 하면 예전 번호가 들어간다. 꼭 해야 하면 먼저 `flutter build ipa`를 돌린다
+- **암호화 수출 규정은 "해당 없음"으로 신고돼 있다.** `Info.plist`의 `ITSAppUsesNonExemptEncryption = false`가 App Store Connect의 암호화 질문을 대신 답한다. 근거는 앱이 HTTPS와 키체인(`flutter_secure_storage`), nonce 해시(`crypto`)만 쓴다는 것이다. 일기 암호화처럼 자체 암호화나 암호화 라이브러리를 넣게 되면 이 값을 다시 검토한다
 - **배포 키는 저장소 밖 `~/development/keys/`에 있다.** 무엇이 어디 쓰이는지는 그 폴더의 `README.md`. 키 ID·Issuer ID도 저장소에 적지 않는다
 
 ## 릴리즈
