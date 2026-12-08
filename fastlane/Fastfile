@@ -143,7 +143,7 @@ platform :android do
     )
   end
 
-  desc "fastlane/metadata/android의 문구·이미지를 Play 스토어 등록정보에 올린다 (바이너리·출시 노트·트랙은 건드리지 않고, 검토 요청도 보내지 않는다)"
+  desc "fastlane/metadata/android의 문구·이미지를 Play 스토어 등록정보에 올린다 (바이너리·출시 노트·트랙은 건드리지 않는다. 변경은 바로 Play 검토에 들어간다)"
   lane :upload_metadata do
     upload_to_play_store(
       json_key: ENV.fetch("PLAY_JSON_KEY_PATH"),
@@ -151,11 +151,9 @@ platform :android do
       metadata_path: ANDROID_METADATA,
       skip_upload_aab: true,
       skip_upload_apk: true,
-      skip_upload_changelogs: true,
-      # 변경은 콘솔 "게시 개요"에 쌓이기만 한다. 검토 요청은 콘솔에서 직접 보낸다.
-      # Play가 이 옵션을 받아주지 않는 상태면 자동 제출로 넘어가지 않고 실패하게 한다
-      changes_not_sent_for_review: true,
-      rescue_changes_not_sent_for_review: false
+      # 이 앱은 관리형 게시가 꺼져 있어 Play가 changes_not_sent_for_review를 받지 않는다.
+      # 올린 변경은 바로 검토에 들어가고, 통과하면 스토어에 공개된다
+      skip_upload_changelogs: true
     )
   end
 end
