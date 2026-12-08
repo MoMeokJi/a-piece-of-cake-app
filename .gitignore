@@ -80,6 +80,8 @@ fastlane/Preview.html
 fastlane/screenshots
 fastlane/test_output
 fastlane/README.md
+# 심사 연락처(이름·이메일·전화번호). 폴더가 없으면 upload_metadata는 심사 정보를 건드리지 않는다
+fastlane/metadata/ios/review_information/
 vendor/bundle
 
 # Gradle 빌드 리포트

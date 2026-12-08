@@ -67,6 +67,9 @@ dart run flutter_launcher_icons       # 앱 아이콘 재생성 (assets/icon/ �
 ./scripts/deploy.sh android          # Play 내부 테스트 트랙에 업로드 (ios / all)
 ./scripts/deploy.sh all --check-only # 빌드 없이 점검만 (--build-only: 업로드 직전까지)
 bash scripts/test/preflight_test.sh  # 배포 스크립트 테스트
+(set -a; . ~/development/keys/fastlane.env; bundle exec fastlane android upload_metadata)   # fastlane/metadata/android의 문구·이미지를 Play 등록정보에 올린다 (검토 요청은 콘솔에서 직접)
+(set -a; . ~/development/keys/fastlane.env; bundle exec fastlane ios upload_metadata)       # fastlane/metadata/ios(문구)·ios-screenshots(스크린샷)를 App Store Connect의 pubspec 버전에 올린다 (심사 제출 안 함)
+(set -a; . ~/development/keys/fastlane.env; bundle exec fastlane android download_metadata) # Play의 현재 문구·이미지를 내려받는다 (ios도 같은 이름. android는 폴더가 있으면 건너뛰고, ios는 덮어쓴다)
 flutter drive --keep-app-running --driver=test_driver/integration_test.dart --target=integration_test/free_diary_smoke_test.dart -d <기기ID> --dart-define-from-file=$HOME/development/keys/cake-social-login.json   # 실기기 스모크(로그인된 기기에서 자유 일기 하나를 실제로 쓴다, 스크린샷은 build/screenshots/). --keep-app-running을 빼면 끝날 때 앱을 지워 로그인이 날아간다
 ```
 
